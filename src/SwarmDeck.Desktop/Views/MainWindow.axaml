@@ -1,0 +1,541 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SwarmDeck.Desktop.ViewModels"
+        xmlns:models="using:SwarmDeck.Desktop.Models"
+        xmlns:views="using:SwarmDeck.Desktop.Views"
+        x:Class="SwarmDeck.Desktop.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="SwarmDeck"
+        Width="1440"
+        Height="880"
+        MinWidth="1024"
+        MinHeight="640"
+        Background="{DynamicResource BgCanvasBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+
+  <Window.Styles>
+    <Style Selector="ListBox.NavList">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.NavList ListBoxItem">
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ListBox.NavList ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.NavList ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentPrimaryTintBrush}" />
+    </Style>
+    <Style Selector="ListBox.NavList ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimaryBorderBrush}" />
+    </Style>
+
+    <Style Selector="Border.SidebarAgentCard">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.SidebarAgentCard:pointerover">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceHoverBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid>
+    <SplitView IsPaneOpen="True"
+               DisplayMode="Inline"
+               OpenPaneLength="248"
+               PaneBackground="{DynamicResource BgRailBrush}">
+
+      <!-- LEFT NAVIGATION RAIL -->
+      <SplitView.Pane>
+        <Border BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,0,1,0"
+                Background="{DynamicResource BgRailBrush}">
+          <DockPanel>
+
+            <!-- Brand Header -->
+            <Border DockPanel.Dock="Top"
+                    Height="56"
+                    Padding="16,0"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="0,0,0,1">
+              <DockPanel LastChildFill="True" VerticalAlignment="Center">
+                <Border DockPanel.Dock="Right"
+                        Padding="7,2"
+                        CornerRadius="6"
+                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="SWM"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <Border Width="32"
+                          Height="32"
+                          CornerRadius="8"
+                          Background="{DynamicResource AccentPrimaryTintBrush}"
+                          BorderBrush="{DynamicResource AccentPrimaryBorderBrush}"
+                          BorderThickness="1">
+                    <Viewbox Width="18" Height="18">
+                      <Canvas Width="24" Height="24">
+                        <Rectangle Canvas.Left="2.5" Canvas.Top="13.5" Width="19" Height="7" RadiusX="2" RadiusY="2"
+                                   Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.9" />
+                        <Line StartPoint="7,17" EndPoint="11,17"
+                              Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.9" StrokeLineCap="Round" />
+                        <Line StartPoint="14.5,17" EndPoint="17,17"
+                              Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.9" StrokeLineCap="Round" />
+                        <Ellipse Canvas.Left="4.3" Canvas.Top="4.8" Width="4.4" Height="4.4"
+                                 Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.9" />
+                        <Ellipse Canvas.Left="9.8" Canvas.Top="2.6" Width="4.4" Height="4.4"
+                                 Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.9" />
+                        <Ellipse Canvas.Left="15.3" Canvas.Top="4.8" Width="4.4" Height="4.4"
+                                 Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.9" />
+                        <Line StartPoint="6.5,9.2" EndPoint="6.5,13.5"
+                              Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.8" />
+                        <Line StartPoint="12,7" EndPoint="12,13.5"
+                              Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.8" />
+                        <Line StartPoint="17.5,9.2" EndPoint="17.5,13.5"
+                              Stroke="{DynamicResource AccentPrimaryBrush}" StrokeThickness="1.8" />
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+
+                  <StackPanel VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="SwarmDeck"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="Avalonia 12.2 · .NET 11"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+
+            <!-- Footer MCP Server Connection Status -->
+            <Border DockPanel.Dock="Bottom"
+                    Padding="12,10"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="0,1,0,0">
+              <StackPanel Spacing="7">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Ellipse Width="8" Height="8" Fill="{Binding ConnectionDotBrush}" />
+                  <TextBlock Text="{Binding ConnectionStatusText}"
+                             FontSize="12"
+                             FontWeight="Medium"
+                             TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                </StackPanel>
+
+                <Button Click="OnCopyMcpUrlClick"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="8,4"
+                        CornerRadius="6"
+                        Background="{DynamicResource BgSurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        ToolTip.Tip="Clique para copiar a URL MCP">
+                  <TextBlock Text="{Binding McpEndpointUrl}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </Button>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                  <Button Grid.Column="0"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center"
+                          Command="{Binding OpenServerSettingsCommand}"
+                          Content="⚙ Config"
+                          Padding="6,4"
+                          CornerRadius="6"
+                          FontSize="12" />
+                  <Button Grid.Column="1"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Center"
+                          Command="{Binding ReconnectServerCommand}"
+                          Content="Reconectar"
+                          Padding="6,4"
+                          CornerRadius="6"
+                          FontSize="12" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- Scrollable Rail Body -->
+            <ScrollViewer Padding="12">
+              <StackPanel Spacing="16">
+                <!-- Views Navigation -->
+                <StackPanel Spacing="6">
+                  <TextBlock Text="VISÕES"
+                             Margin="8,0,0,2"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                  <ListBox Classes="NavList"
+                           ItemsSource="{Binding NavSections}"
+                           SelectedItem="{Binding SelectedSection}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="models:NavSectionItem">
+                        <DockPanel LastChildFill="True">
+                          <Border DockPanel.Dock="Right"
+                                  Padding="6,2"
+                                  CornerRadius="5"
+                                  Background="{DynamicResource BgSurfaceBrush}"
+                                  BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                  BorderThickness="1"
+                                  VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Badge}"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                          </Border>
+                          <TextBlock Text="{Binding Label}"
+                                     FontSize="13"
+                                     FontWeight="Medium"
+                                     VerticalAlignment="Center"
+                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </DockPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
+
+                <!-- Connected Agents Roster -->
+                <Border BorderBrush="{DynamicResource BorderDefaultBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="0,12,0,0">
+                  <StackPanel Spacing="8">
+                    <DockPanel Margin="4,0">
+                      <TextBlock DockPanel.Dock="Right"
+                                 Text="{Binding AgentsOnlineBadge}"
+                                 FontFamily="{StaticResource MonoFont}"
+                                 FontSize="12"
+                                 Foreground="{DynamicResource StatusSuccessBrush}" />
+                      <TextBlock Text="AGENTES"
+                                 FontSize="12"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextMutedBrush}" />
+                    </DockPanel>
+
+                    <Border IsVisible="{Binding !HasConnectedAgents}"
+                            Padding="10,12"
+                            CornerRadius="8"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1">
+                      <TextBlock Text="Nenhum agente conectado. Aguardando conexão via MCP."
+                                 FontSize="12"
+                                 TextWrapping="Wrap"
+                                 Foreground="{DynamicResource TextMutedBrush}" />
+                    </Border>
+
+                    <ItemsControl IsVisible="{Binding HasConnectedAgents}" ItemsSource="{Binding Agents}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:AgentItem">
+                          <Border Classes="SidebarAgentCard"
+                                  Margin="0,0,0,6"
+                                  PointerPressed="OnSidebarAgentPressed">
+                            <StackPanel Spacing="4">
+                              <DockPanel>
+                                <TextBlock DockPanel.Dock="Right"
+                                           Text="{Binding HeartbeatLabel}"
+                                           FontFamily="{StaticResource MonoFont}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                  <Ellipse Width="8" Height="8" Fill="{Binding StatusBrush}" />
+                                  <TextBlock Text="{Binding Name}"
+                                             FontFamily="{StaticResource MonoFont}"
+                                             FontSize="12"
+                                             FontWeight="SemiBold"
+                                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                                </StackPanel>
+                              </DockPanel>
+
+                              <DockPanel>
+                                <TextBlock DockPanel.Dock="Right"
+                                           Text="{Binding RightIndicator}"
+                                           FontFamily="{StaticResource MonoFont}"
+                                           FontSize="12"
+                                           Foreground="{Binding AccentBrush}" />
+                                <TextBlock Text="{Binding Model}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                              </DockPanel>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+
+                <!-- HITL Pending Queue Card -->
+                <Border Padding="12"
+                        CornerRadius="10"
+                        Background="{DynamicResource StatusHitlTintBrush}"
+                        BorderBrush="{DynamicResource StatusHitlBorderBrush}"
+                        BorderThickness="1">
+                  <StackPanel Spacing="8">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Right"
+                                 Text="{Binding HitlQueueBadge}"
+                                 FontFamily="{StaticResource MonoFont}"
+                                 FontSize="12"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource StatusHitlBrush}" />
+                      <TextBlock Text="Fila HITL"
+                                 FontSize="12"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding HitlQueueSummary}"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <Button Command="{Binding OpenPendingHitlCommand}"
+                            IsEnabled="{Binding HasPendingHitl}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="8,6"
+                            CornerRadius="6"
+                            FontSize="12"
+                            FontWeight="Medium"
+                            Content="Abrir Revisão Pendente" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </SplitView.Pane>
+
+      <!-- MAIN WORKSPACE AREA -->
+      <DockPanel Background="{DynamicResource BgCanvasBrush}">
+
+        <!-- Top Command Header -->
+        <Border DockPanel.Dock="Top"
+                Height="64"
+                Padding="20,0"
+                Background="{DynamicResource BgCanvasBrush}"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,0,0,1">
+          <DockPanel LastChildFill="True" VerticalAlignment="Center">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Command="{Binding ToggleThemeCommand}"
+                      Content="{Binding ThemeToggleLabel}"
+                      Padding="11,6"
+                      CornerRadius="8"
+                      FontSize="12" />
+            </StackPanel>
+
+            <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="{Binding SelectedSection.Title}"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <Border Padding="8,2"
+                        CornerRadius="12"
+                        Background="{DynamicResource AccentPrimaryTintBrush}"
+                        BorderBrush="{DynamicResource AccentPrimaryBorderBrush}"
+                        BorderThickness="1"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="{Binding ActiveModeLabel}"
+                             FontSize="12"
+                             FontWeight="Medium"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                </Border>
+              </StackPanel>
+              <TextBlock Text="{Binding SelectedSection.Subtitle}"
+                         FontSize="12"
+                         TextTrimming="CharacterEllipsis"
+                         Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <!-- Active View Host -->
+        <Grid>
+          <Border IsVisible="{Binding IsKanbanView}">
+            <views:KanbanBoardView x:Name="KanbanBoardControl" DataContext="{Binding Kanban}" />
+          </Border>
+
+          <Border IsVisible="{Binding IsTimelineView}">
+            <views:TimelineView x:Name="TimelineViewControl" DataContext="{Binding Timeline}" />
+          </Border>
+
+          <Border IsVisible="{Binding IsMetricsView}">
+            <views:MetricsView DataContext="{Binding Metrics}" />
+          </Border>
+        </Grid>
+      </DockPanel>
+    </SplitView>
+
+    <!-- SLIDE-OVER TASK INSPECTOR & HITL DRAWER -->
+    <Border IsVisible="{Binding Inspector.IsOpen}">
+      <views:TaskInspectorView DataContext="{Binding Inspector}" />
+    </Border>
+
+    <!-- REMOTE SERVER SETTINGS MODAL -->
+    <Grid IsVisible="{Binding IsServerSettingsOpen}"
+          Background="{DynamicResource BackdropScrimBrush}">
+      <Border Width="520"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Padding="20"
+              CornerRadius="14"
+              Background="{DynamicResource BgSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderDefaultBrush}"
+              BorderThickness="1">
+        <StackPanel Spacing="14">
+          <DockPanel>
+            <Button DockPanel.Dock="Right"
+                    Command="{Binding CloseServerSettingsCommand}"
+                    Content="✕"
+                    Padding="8,4"
+                    CornerRadius="6"
+                    FontSize="12" />
+            <StackPanel Spacing="2">
+              <TextBlock Text="Configurar Servidor Remoto"
+                         FontSize="16"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}" />
+              <TextBlock Text="Conecte este cliente desktop a qualquer instância do SwarmDeck.Server."
+                         FontSize="12"
+                         Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+          </DockPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="URL do Servidor (HTTP ou HTTPS)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBox Text="{Binding EditServerUrl}"
+                     PlaceholderText="Ex.: https://swarmdeck.seudominio.com ou http://192.168.1.50:47821"
+                     FontFamily="{StaticResource MonoFont}"
+                     FontSize="12" />
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="API Key (SWARMDECK_API_KEY — opcional para LAN, obrigatório se ativo no servidor)"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBox Text="{Binding EditApiKey}"
+                     PasswordChar="•"
+                     PlaceholderText="Cole aqui a chave Bearer configurada no servidor remoto..."
+                     FontFamily="{StaticResource MonoFont}"
+                     FontSize="12" />
+          </StackPanel>
+
+          <Border Padding="10"
+                  CornerRadius="8"
+                  Background="{DynamicResource BgWellBrush}"
+                  BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Endpoint MCP resultante:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+              <TextBlock Text="{Binding EditMcpPreviewUrl}"
+                         FontFamily="{StaticResource MonoFont}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}" />
+            </StackPanel>
+          </Border>
+
+          <Border IsVisible="{Binding HasProbeMessage}"
+                  Padding="10"
+                  CornerRadius="8"
+                  Background="{DynamicResource BgWellBrush}"
+                  BorderBrush="{Binding ProbeBorderBrush}"
+                  BorderThickness="1">
+            <TextBlock Text="{Binding ProbeStatusMessage}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextPrimaryBrush}" />
+          </Border>
+
+          <DockPanel Margin="0,4,0,0">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
+              <Button Command="{Binding TestServerConnectionCommand}"
+                      IsEnabled="{Binding !IsProbingServer}"
+                      Content="Testar Conexão"
+                      Padding="11,7"
+                      CornerRadius="8"
+                      FontSize="12" />
+              <Button Click="OnCopyMcpConfigClick"
+                      Content="📋 Copiar Config MCP"
+                      Padding="11,7"
+                      CornerRadius="8"
+                      FontSize="12" />
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Command="{Binding CloseServerSettingsCommand}"
+                      Content="Cancelar"
+                      Padding="12,7"
+                      CornerRadius="8"
+                      FontSize="12" />
+              <Button Command="{Binding SaveServerSettingsCommand}"
+                      Content="Salvar e Conectar"
+                      Padding="14,7"
+                      CornerRadius="8"
+                      Background="{DynamicResource AccentPrimaryBrush}"
+                      Foreground="#FFFFFF"
+                      FontWeight="SemiBold"
+                      FontSize="12" />
+            </StackPanel>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- BOTTOM-RIGHT TOAST NOTIFICATION BANNER -->
+    <Border IsVisible="{Binding HasToast}"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,20,20"
+            MaxWidth="400"
+            Padding="14,11"
+            CornerRadius="10"
+            Background="{DynamicResource BgSurfaceBrush}"
+            BorderBrush="{Binding ToastBorderBrush}"
+            BorderThickness="1.5">
+      <DockPanel LastChildFill="True">
+        <Button DockPanel.Dock="Right"
+                Command="{Binding DismissToastCommand}"
+                Content="✕"
+                Padding="6,2"
+                Margin="10,0,0,0"
+                VerticalAlignment="Top"
+                FontSize="12" />
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding CurrentToast.Title}"
+                     FontSize="12"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}" />
+          <TextBlock Text="{Binding CurrentToast.Detail}"
+                     FontSize="12"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

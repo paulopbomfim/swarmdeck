@@ -1,0 +1,570 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SwarmDeck.Desktop.ViewModels"
+             xmlns:models="using:SwarmDeck.Desktop.Models"
+             x:Class="SwarmDeck.Desktop.Views.MetricsView"
+             x:DataType="vm:MetricsViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Button.ModeBtn">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="11,6" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.ModeBtn:pointerover">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.ModeBtn.active">
+      <Setter Property="Background" Value="{DynamicResource AccentPrimaryTintBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimaryBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Border.AgentSnapshotCard">
+      <Setter Property="Background" Value="{DynamicResource BgWellBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="11,9" />
+    </Style>
+    <Style Selector="Border.AgentSnapshotCard.clickable">
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.AgentSnapshotCard.clickable:pointerover">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimaryBorderBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer Padding="16" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="14">
+
+      <!-- TOP OPERATIONAL BANNER & 4 KPI CARDS -->
+      <Border Padding="16"
+              CornerRadius="12"
+              Background="{DynamicResource BgSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderDefaultBrush}"
+              BorderThickness="1">
+        <StackPanel Spacing="14">
+          <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right"
+                    Click="OnCopySnapshotClick"
+                    Padding="12,7"
+                    CornerRadius="8"
+                    FontSize="12"
+                    FontWeight="Medium"
+                    VerticalAlignment="Center"
+                    Content="📋 Copiar Snapshot Markdown" />
+
+            <StackPanel Spacing="3" Margin="0,0,12,0">
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="{Binding WorkspaceTitle}"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <Border Padding="8,2"
+                        CornerRadius="12"
+                        Background="{DynamicResource StatusSuccessTintBrush}"
+                        BorderBrush="{DynamicResource StatusSuccessBorderBrush}"
+                        BorderThickness="1">
+                  <TextBlock Text="{Binding LiveAgentsBadge}"
+                             FontSize="12"
+                             FontWeight="Medium"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                </Border>
+              </StackPanel>
+              <TextBlock Text="Telemetria contínua multi-agente: throughput, consumo de tokens, custo USD, cycle time e gargalos operacionais."
+                         FontSize="12"
+                         Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+          </DockPanel>
+
+          <!-- 4 KPI Cards Grid -->
+          <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+
+            <!-- KPI 1: Throughput -->
+            <Border Grid.Column="0"
+                    Padding="12"
+                    CornerRadius="10"
+                    Background="{DynamicResource BgWellBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1">
+              <StackPanel Spacing="8">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right"
+                             Text="{Binding DonePercent, StringFormat='{}{0}%'}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="Throughput (Concluídas)"
+                             FontSize="12"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
+                  <TextBlock Text="{Binding DoneCount}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="22"
+                             FontWeight="Bold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding ThroughputDetail}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             Margin="0,0,0,3"
+                             VerticalAlignment="Bottom"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding DonePercent}" Height="6" CornerRadius="3"
+                             Foreground="{DynamicResource AccentPrimaryBrush}" />
+              </StackPanel>
+            </Border>
+
+            <!-- KPI 2: Daily Tokens -->
+            <Border Grid.Column="1"
+                    Padding="12"
+                    CornerRadius="10"
+                    Background="{DynamicResource BgWellBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1">
+              <StackPanel Spacing="8">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right"
+                             Text="{Binding TokenPercent, StringFormat='{}{0}%'}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="Consumo de Tokens (Hoje)"
+                             FontSize="12"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
+                  <TextBlock Text="{Binding TotalTokensLabel}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="22"
+                             FontWeight="Bold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding TokenBudgetLabel}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             Margin="0,0,0,3"
+                             VerticalAlignment="Bottom"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding TokenPercent}" Height="6" CornerRadius="3"
+                             Foreground="{DynamicResource AgentPalette2Brush}" />
+              </StackPanel>
+            </Border>
+
+            <!-- KPI 3: Cost USD -->
+            <Border Grid.Column="2"
+                    Padding="12"
+                    CornerRadius="10"
+                    Background="{DynamicResource BgWellBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1">
+              <StackPanel Spacing="8">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right"
+                             Text="{Binding AvgCostPerDoneLabel}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="Custo Acumulado (USD)"
+                             FontSize="12"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
+                  <TextBlock Text="{Binding TotalCostLabel}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="22"
+                             FontWeight="Bold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding CostBudgetLabel}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             Margin="0,0,0,3"
+                             VerticalAlignment="Bottom"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding CostPercent}" Height="6" CornerRadius="3"
+                             Foreground="{DynamicResource StatusSuccessBrush}" />
+              </StackPanel>
+            </Border>
+
+            <!-- KPI 4: Health & Bottlenecks -->
+            <Border Grid.Column="3"
+                    Padding="12"
+                    CornerRadius="10"
+                    Background="{DynamicResource BgWellBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1">
+              <StackPanel Spacing="8">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right"
+                             Text="{Binding AvgApprovalLabel}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource StatusSuccessBrush}" />
+                  <TextBlock Text="Saúde &amp; Gargalos"
+                             FontSize="12"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </DockPanel>
+                <Grid ColumnDefinitions="*,Auto,*,Auto,*">
+                  <StackPanel Grid.Column="0" Spacing="1">
+                    <TextBlock Text="{Binding AvgCycleLabel}" FontFamily="{StaticResource MonoFont}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="Ciclo" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Width="1" Margin="8,2" Background="{DynamicResource BorderDefaultBrush}" />
+                  <StackPanel Grid.Column="2" Spacing="1">
+                    <TextBlock Text="{Binding HitlPendingCount}" FontFamily="{StaticResource MonoFont}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource StatusHitlBrush}" />
+                    <TextBlock Text="HITL" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                  <Border Grid.Column="3" Width="1" Margin="8,2" Background="{DynamicResource BorderDefaultBrush}" />
+                  <StackPanel Grid.Column="4" Spacing="1">
+                    <TextBlock Text="{Binding BlockedDagCount}" FontFamily="{StaticResource MonoFont}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource StatusBlockedBrush}" />
+                    <TextBlock Text="DAG" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- MIDDLE ROW: REAL-TIME TELEMETRY CHART + AGENT SNAPSHOTS -->
+      <Grid ColumnDefinitions="7*,5*" ColumnSpacing="14">
+
+        <!-- Left: Vector Telemetry Chart -->
+        <Border Grid.Column="0"
+                Padding="16"
+                CornerRadius="12"
+                Background="{DynamicResource BgSurfaceBrush}"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="1">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <Button Classes="ModeBtn"
+                        Classes.active="{Binding IsThroughputMode}"
+                        Command="{Binding SetChartModeCommand}"
+                        CommandParameter="throughput"
+                        Content="Throughput" />
+                <Button Classes="ModeBtn"
+                        Classes.active="{Binding IsTokensMode}"
+                        Command="{Binding SetChartModeCommand}"
+                        CommandParameter="tokens"
+                        Content="Tokens (k)" />
+                <Button Classes="ModeBtn"
+                        Classes.active="{Binding IsCostMode}"
+                        Command="{Binding SetChartModeCommand}"
+                        CommandParameter="cost"
+                        Content="Custo (USD)" />
+              </StackPanel>
+
+              <StackPanel Spacing="2" Margin="0,0,12,0">
+                <TextBlock Text="Evolução Operacional (Hoje)"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="Linha tracejada = ritmo/orçamento de referência · Linha sólida = execução real"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+              </StackPanel>
+            </DockPanel>
+
+            <Border CornerRadius="8"
+                    Padding="4"
+                    Background="{DynamicResource BgWellBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1">
+              <Canvas x:Name="TelemetryChartCanvas"
+                      Height="252"
+                      ClipToBounds="True" />
+            </Border>
+          </DockPanel>
+        </Border>
+
+        <!-- Right: Live Operational Snapshot per Agent -->
+        <Border Grid.Column="1"
+                Padding="16"
+                CornerRadius="12"
+                Background="{DynamicResource BgSurfaceBrush}"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="1">
+          <StackPanel Spacing="12">
+            <DockPanel>
+              <Border DockPanel.Dock="Right"
+                      Padding="8,2"
+                      CornerRadius="6"
+                      Background="{DynamicResource BgWellBrush}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1">
+                <TextBlock Text="{Binding ClockLabel}"
+                           FontFamily="{StaticResource MonoFont}"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+              </Border>
+              <StackPanel Spacing="2">
+                <TextBlock Text="Snapshot Operacional por Agente"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="Clique em um agente ativo para inspecionar sua tarefa"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+              </StackPanel>
+            </DockPanel>
+
+            <Border IsVisible="{Binding !HasAgents}"
+                    Padding="16,22"
+                    CornerRadius="8"
+                    Background="{DynamicResource BgWellBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1">
+              <TextBlock Text="Nenhum agente conectado via MCP ainda."
+                         FontSize="12"
+                         HorizontalAlignment="Center"
+                         Foreground="{DynamicResource TextMutedBrush}" />
+            </Border>
+
+            <ItemsControl IsVisible="{Binding HasAgents}" ItemsSource="{Binding AgentSnapshots}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:AgentSnapshotItem">
+                  <Border Margin="0,0,0,8"
+                          Classes="AgentSnapshotCard"
+                          Classes.clickable="{Binding HasFocusTask}"
+                          PointerPressed="OnAgentSnapshotPressed">
+                    <StackPanel Spacing="4">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding TelemetrySummary}"
+                                   FontFamily="{StaticResource MonoFont}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                          <Ellipse Width="8" Height="8" Fill="{Binding StatusBrush}" />
+                          <TextBlock Text="{Binding AgentName}"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="12"
+                                     FontWeight="SemiBold"
+                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+                          <TextBlock Text="{Binding Role}"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                      </DockPanel>
+
+                      <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap">
+                        <Run Text="Concluiu: " FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <Run Text="{Binding CompletedSummary}" />
+                      </TextBlock>
+
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right"
+                                   IsVisible="{Binding HasFocusTask}"
+                                   Text="Inspecionar →"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentPrimaryBrush}" />
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis">
+                          <Run Text="Agora: " FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                          <Run Text="{Binding ActiveSummary}" />
+                        </TextBlock>
+                      </DockPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- BOTTOM ROW: AGENT TELEMETRY TABLE + AREA SPEND & STATUS BREAKDOWN -->
+      <Grid ColumnDefinitions="7*,5*" ColumnSpacing="14">
+
+        <!-- Left: Agent Performance Matrix -->
+        <Border Grid.Column="0"
+                Padding="16"
+                CornerRadius="12"
+                Background="{DynamicResource BgSurfaceBrush}"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="1">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Telemetria por Agente"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}" />
+
+            <!-- Table Header -->
+            <Border Padding="8,7"
+                    CornerRadius="6"
+                    Background="{DynamicResource BgWellBrush}">
+              <Grid ColumnDefinitions="1.6*,1.5*,0.85*,0.85*,0.9*,0.95*,0.95*,0.9*">
+                <TextBlock Grid.Column="0" Text="Agente" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="1" Text="Modelo" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="2" Text="Done" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="3" Text="Ciclo" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="4" Text="Aprov." FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="5" Text="Tokens" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="6" Text="Custo" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="7" Text="$/Task" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+              </Grid>
+            </Border>
+
+            <Border IsVisible="{Binding !HasAgents}"
+                    Padding="16,24"
+                    CornerRadius="8"
+                    Background="{DynamicResource BgWellBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1">
+              <TextBlock Text="As métricas por agente aparecerão aqui assim que os agentes se conectarem e executarem tarefas."
+                         FontSize="12"
+                         HorizontalAlignment="Center"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource TextMutedBrush}" />
+            </Border>
+
+            <!-- Table Rows -->
+            <ItemsControl IsVisible="{Binding HasAgents}" ItemsSource="{Binding AgentTelemetryRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:AgentTelemetryRow">
+                  <Border Padding="8,10"
+                          BorderBrush="{DynamicResource BorderSubtleBrush}"
+                          BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="1.6*,1.5*,0.85*,0.85*,0.9*,0.95*,0.95*,0.9*">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{Binding AccentBrush}" />
+                        <TextBlock Text="{Binding AgentName}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding Model}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Text="{Binding TasksDone}" FontFamily="{StaticResource MonoFont}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Grid.Column="3" Text="{Binding AvgCycleLabel}" FontFamily="{StaticResource MonoFont}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Grid.Column="4" Text="{Binding ApprovalRateLabel}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource StatusSuccessBrush}" />
+                      <TextBlock Grid.Column="5" Text="{Binding TokensLabel}" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFont}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Grid.Column="6" Text="{Binding CostLabel}" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFont}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Grid.Column="7" Text="{Binding CostPerTaskLabel}" HorizontalAlignment="Right" FontFamily="{StaticResource MonoFont}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Right: Cost Breakdown by Area + Status Distribution -->
+        <StackPanel Grid.Column="1" Spacing="14">
+          <Border Padding="16"
+                  CornerRadius="12"
+                  Background="{DynamicResource BgSurfaceBrush}"
+                  BorderBrush="{DynamicResource BorderDefaultBrush}"
+                  BorderThickness="1">
+            <StackPanel Spacing="12">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right"
+                           Text="{Binding AreaTotalSummary}"
+                           FontFamily="{StaticResource MonoFont}"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Text="Consumo por Área"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+              </DockPanel>
+
+              <Border IsVisible="{Binding !HasAreaSpends}"
+                      Padding="16,18"
+                      CornerRadius="8"
+                      Background="{DynamicResource BgWellBrush}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1">
+                <TextBlock Text="Nenhuma tarefa registrada ainda."
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+              </Border>
+
+              <ItemsControl IsVisible="{Binding HasAreaSpends}" ItemsSource="{Binding AreaSpends}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:AreaSpendItem">
+                    <StackPanel Margin="0,0,0,10" Spacing="5">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding TokensAndCostLabel}"
+                                   FontFamily="{StaticResource MonoFont}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                          <Ellipse Width="8" Height="8" Fill="{Binding AccentBrush}" />
+                          <TextBlock Text="{Binding Area}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" />
+                          <TextBlock Text="{Binding TaskCount, StringFormat='({0})'}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                      </DockPanel>
+                      <ProgressBar Minimum="0" Maximum="100" Value="{Binding BarPercent}" Height="6" CornerRadius="3"
+                                   Foreground="{Binding AccentBrush}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- Flow Status Distribution -->
+          <Border Padding="16"
+                  CornerRadius="12"
+                  Background="{DynamicResource BgSurfaceBrush}"
+                  BorderBrush="{DynamicResource BorderDefaultBrush}"
+                  BorderThickness="1">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Distribuição do Fluxo por Status"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}" />
+
+              <ItemsControl ItemsSource="{Binding StatusDistribution}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Columns="3" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:StatusDistributionItem">
+                    <Border Margin="0,0,8,8"
+                            Padding="10,7"
+                            CornerRadius="8"
+                            Background="{DynamicResource BgWellBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding Count}"
+                                   FontFamily="{StaticResource MonoFont}"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <Ellipse Width="8" Height="8" Fill="{Binding AccentBrush}" />
+                          <TextBlock Text="{Binding Label}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

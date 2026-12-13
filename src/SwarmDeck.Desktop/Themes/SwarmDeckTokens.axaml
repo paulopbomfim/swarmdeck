@@ -1,0 +1,72 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, JetBrains Mono, monospace</FontFamily>
+
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="BgCanvasBrush" Color="#0B0E14" />
+      <SolidColorBrush x:Key="BgRailBrush" Color="#0F131B" />
+      <SolidColorBrush x:Key="BgWellBrush" Color="#121722" />
+      <SolidColorBrush x:Key="BgSurfaceBrush" Color="#171D2B" />
+      <SolidColorBrush x:Key="BgSurfaceHoverBrush" Color="#1F2739" />
+      <SolidColorBrush x:Key="BorderDefaultBrush" Color="#263044" />
+      <SolidColorBrush x:Key="BorderSubtleBrush" Color="#1D2536" />
+
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#EEF2F8" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="#8A96AD" />
+
+      <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#4F8CFF" />
+      <SolidColorBrush x:Key="AccentPrimaryTintBrush" Color="#224F8CFF" />
+      <SolidColorBrush x:Key="AccentPrimaryBorderBrush" Color="#554F8CFF" />
+
+      <SolidColorBrush x:Key="StatusSuccessBrush" Color="#22C55E" />
+      <SolidColorBrush x:Key="StatusSuccessTintBrush" Color="#2222C55E" />
+      <SolidColorBrush x:Key="StatusSuccessBorderBrush" Color="#5922C55E" />
+      <SolidColorBrush x:Key="StatusHitlBrush" Color="#F59E0B" />
+      <SolidColorBrush x:Key="StatusHitlTintBrush" Color="#24F59E0B" />
+      <SolidColorBrush x:Key="StatusHitlBorderBrush" Color="#66F59E0B" />
+      <SolidColorBrush x:Key="StatusBlockedBrush" Color="#EF4444" />
+      <SolidColorBrush x:Key="StatusBlockedTintBrush" Color="#22EF4444" />
+      <SolidColorBrush x:Key="StatusBlockedBorderBrush" Color="#5CEf4444" />
+      <SolidColorBrush x:Key="BackdropScrimBrush" Color="#9906080D" />
+
+      <SolidColorBrush x:Key="AgentPalette1Brush" Color="#60A5FA" />
+      <SolidColorBrush x:Key="AgentPalette2Brush" Color="#A78BFA" />
+      <SolidColorBrush x:Key="AgentPalette3Brush" Color="#2DD4BF" />
+      <SolidColorBrush x:Key="AgentPalette4Brush" Color="#FB923C" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="BgCanvasBrush" Color="#F7F8FA" />
+      <SolidColorBrush x:Key="BgRailBrush" Color="#F0F2F6" />
+      <SolidColorBrush x:Key="BgWellBrush" Color="#ECEFF4" />
+      <SolidColorBrush x:Key="BgSurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BgSurfaceHoverBrush" Color="#E6EAF2" />
+      <SolidColorBrush x:Key="BorderDefaultBrush" Color="#DCE1EA" />
+      <SolidColorBrush x:Key="BorderSubtleBrush" Color="#E5E9F0" />
+
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#111827" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="#5B6475" />
+
+      <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#2563EB" />
+      <SolidColorBrush x:Key="AccentPrimaryTintBrush" Color="#1A2563EB" />
+      <SolidColorBrush x:Key="AccentPrimaryBorderBrush" Color="#4D2563EB" />
+
+      <SolidColorBrush x:Key="StatusSuccessBrush" Color="#15803D" />
+      <SolidColorBrush x:Key="StatusSuccessTintBrush" Color="#1A15803D" />
+      <SolidColorBrush x:Key="StatusSuccessBorderBrush" Color="#4D15803D" />
+      <SolidColorBrush x:Key="StatusHitlBrush" Color="#B45309" />
+      <SolidColorBrush x:Key="StatusHitlTintBrush" Color="#1FF59E0B" />
+      <SolidColorBrush x:Key="StatusHitlBorderBrush" Color="#66D97706" />
+      <SolidColorBrush x:Key="StatusBlockedBrush" Color="#DC2626" />
+      <SolidColorBrush x:Key="StatusBlockedTintBrush" Color="#1ADC2626" />
+      <SolidColorBrush x:Key="StatusBlockedBorderBrush" Color="#55DC2626" />
+      <SolidColorBrush x:Key="BackdropScrimBrush" Color="#770F172A" />
+
+      <SolidColorBrush x:Key="AgentPalette1Brush" Color="#2563EB" />
+      <SolidColorBrush x:Key="AgentPalette2Brush" Color="#7C3AED" />
+      <SolidColorBrush x:Key="AgentPalette3Brush" Color="#0D9488" />
+      <SolidColorBrush x:Key="AgentPalette4Brush" Color="#EA580C" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

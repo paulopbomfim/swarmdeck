@@ -1,0 +1,16 @@
+[Unit]
+Description=SwarmDeck MCP & SignalR Server (.NET 11)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/swarmdeck/app
+EnvironmentFile=/etc/swarmdeck/swarmdeck.env
+ExecStart=/usr/bin/dotnet /opt/swarmdeck/app/SwarmDeck.Server.dll
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

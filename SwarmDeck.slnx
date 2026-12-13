@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SwarmDeck.Contracts/SwarmDeck.Contracts.csproj" />
+    <Project Path="src/SwarmDeck.Server/SwarmDeck.Server.csproj" />
+    <Project Path="src/SwarmDeck.Desktop/SwarmDeck.Desktop.csproj" />
+  </Folder>
+</Solution>

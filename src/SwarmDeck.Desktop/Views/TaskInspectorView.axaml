@@ -1,0 +1,614 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SwarmDeck.Desktop.ViewModels"
+             xmlns:models="using:SwarmDeck.Desktop.Models"
+             x:Class="SwarmDeck.Desktop.Views.TaskInspectorView"
+             x:DataType="vm:TaskInspectorViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Button.DrawerTab">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.DrawerTab:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.DrawerTab.active">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid>
+    <!-- Translucent Backdrop -->
+    <Border Background="{DynamicResource BackdropScrimBrush}"
+            PointerPressed="OnBackdropPressed" />
+
+    <!-- Slide-Over Right Drawer Panel -->
+    <Border Width="476"
+            HorizontalAlignment="Right"
+            Background="{DynamicResource BgSurfaceBrush}"
+            BorderBrush="{DynamicResource BorderDefaultBrush}"
+            BorderThickness="1,0,0,0">
+      <DockPanel>
+
+        <!-- Drawer Header -->
+        <Border DockPanel.Dock="Top"
+                Padding="18,16"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,0,0,1">
+          <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right"
+                    Command="{Binding CloseCommand}"
+                    Content="✕"
+                    Padding="8,5"
+                    CornerRadius="8"
+                    VerticalAlignment="Top"
+                    FontSize="12" />
+
+            <StackPanel Spacing="8" Margin="0,0,12,0">
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Border Padding="7,2"
+                        CornerRadius="6"
+                        Background="{DynamicResource BgWellBrush}"
+                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                        BorderThickness="1">
+                  <TextBlock Text="{Binding Task.Code}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                </Border>
+
+                <Border Padding="7,2"
+                        CornerRadius="6"
+                        Background="{DynamicResource BgWellBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1">
+                  <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <Ellipse Width="7" Height="7" Fill="{Binding Task.PriorityDotBrush}" />
+                    <TextBlock Text="{Binding Task.PriorityLabel}"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding Task.Area}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Text="{Binding Task.EstimatedLabel}"
+                           FontFamily="{StaticResource MonoFont}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+              </StackPanel>
+
+              <TextBlock Text="{Binding Task.Title}"
+                         FontSize="16"
+                         FontWeight="SemiBold"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource TextPrimaryBrush}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <!-- 4-Tab Bar -->
+        <Border DockPanel.Dock="Top"
+                Padding="12,0"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,0,0,1">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="DrawerTab"
+                    Classes.active="{Binding IsOverviewTab}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="0"
+                    Content="Detalhes &amp; DAG" />
+            <Button Classes="DrawerTab"
+                    Classes.active="{Binding IsLogsTab}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="1"
+                    Content="{Binding LogsTabLabel}" />
+            <Button Classes="DrawerTab"
+                    Classes.active="{Binding IsArtifactsTab}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="2"
+                    Content="{Binding ArtifactsTabLabel}" />
+            <Button Classes="DrawerTab"
+                    Classes.active="{Binding IsHitlTab}"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="3"
+                    Content="{Binding HitlTabLabel}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Scrollable Tab Content -->
+        <ScrollViewer Padding="18"
+                      VerticalScrollBarVisibility="Auto">
+          <Grid>
+
+            <!-- TAB 0: DETAILS & DAG -->
+            <StackPanel IsVisible="{Binding IsOverviewTab}" Spacing="16">
+              <TextBlock Text="{Binding Task.Description}"
+                         FontSize="13"
+                         LineHeight="20"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource TextMutedBrush}" />
+
+              <!-- 2x2 Key Metadata Grid -->
+              <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Border Grid.Row="0" Grid.Column="0" Padding="10" CornerRadius="8"
+                        Background="{DynamicResource BgWellBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Status / Área" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Task.StatusAndAreaLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
+                </Border>
+
+                <Border Grid.Row="0" Grid.Column="1" Padding="10" CornerRadius="8"
+                        Background="{DynamicResource BgWellBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Agente Alocado" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Task.AgentDisplayName}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="0" Padding="10" CornerRadius="8"
+                        Background="{DynamicResource BgWellBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Lease / Fencing Token" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Task.LeaseAndFencingLabel}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Padding="10" CornerRadius="8"
+                        Background="{DynamicResource BgWellBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="Telemetria" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Task.TelemetryLabel}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- DAG Dependencies Card -->
+              <Border Padding="12" CornerRadius="10"
+                      Background="{DynamicResource BgWellBrush}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="GRAFO DE DEPENDÊNCIAS (DAG)"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Depende de (Predecessores):" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock IsVisible="{Binding !HasPredecessors}" Text="Nenhum predecessor" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <ItemsControl IsVisible="{Binding HasPredecessors}" ItemsSource="{Binding PredecessorChips}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:DependencyChipItem">
+                          <Border Margin="0,0,6,6"
+                                  Padding="8,4"
+                                  CornerRadius="6"
+                                  Cursor="Hand"
+                                  Background="{DynamicResource BgSurfaceBrush}"
+                                  BorderBrush="{Binding AccentBrush}"
+                                  BorderThickness="1"
+                                  PointerPressed="OnDependencyChipPressed">
+                            <TextBlock Text="{Binding DisplayLabel}"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <Border Padding="0,8,0,0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="Desbloqueia (Sucessores):" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                      <TextBlock IsVisible="{Binding !HasSuccessors}" Text="Nenhum sucessor" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                      <ItemsControl IsVisible="{Binding HasSuccessors}" ItemsSource="{Binding SuccessorChips}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="models:DependencyChipItem">
+                            <Border Margin="0,0,6,6"
+                                    Padding="8,4"
+                                    CornerRadius="6"
+                                    Cursor="Hand"
+                                    Background="{DynamicResource BgSurfaceBrush}"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                    BorderThickness="1"
+                                    PointerPressed="OnDependencyChipPressed">
+                              <TextBlock Text="{Binding Code, StringFormat='→ {0}'}"
+                                         FontFamily="{StaticResource MonoFont}"
+                                         FontSize="12"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+
+              <!-- Operational Quick Actions -->
+              <Border Padding="12" CornerRadius="10"
+                      BorderBrush="{DynamicResource BorderDefaultBrush}"
+                      BorderThickness="1">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="AÇÕES OPERACIONAIS"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+
+                  <!-- Claim for Agent buttons (when Ready) -->
+                  <StackPanel IsVisible="{Binding CanClaim}" Spacing="6">
+                    <TextBlock Text="Atribuir Claim atômico para agente:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                    <ItemsControl ItemsSource="{Binding ClaimableAgents}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:AgentItem">
+                          <Border Margin="0,0,6,6"
+                                  Padding="10,6"
+                                  CornerRadius="8"
+                                  Cursor="Hand"
+                                  Background="{DynamicResource AccentPrimaryTintBrush}"
+                                  BorderBrush="{DynamicResource AccentPrimaryBorderBrush}"
+                                  BorderThickness="1"
+                                  PointerPressed="OnClaimAgentChipPressed">
+                            <TextBlock Text="{Binding Name, StringFormat='Claim → {0}'}"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <TextBlock IsVisible="{Binding ShowNoAgentsClaimHint}"
+                             Text="Nenhum agente conectado via MCP no momento. Você pode arrastar a tarefa para In Progress ou aguardar um agente."
+                             FontSize="12"
+                             TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+
+                  <WrapPanel Orientation="Horizontal">
+                    <Button IsVisible="{Binding CanForceUnlock}"
+                            Command="{Binding ForceUnlockCommand}"
+                            Margin="0,0,8,8"
+                            Padding="12,7"
+                            CornerRadius="8"
+                            Background="{DynamicResource StatusBlockedTintBrush}"
+                            BorderBrush="{DynamicResource StatusBlockedBorderBrush}"
+                            BorderThickness="1"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Content="🔓 Force Unlock (Revogar Lease)" />
+
+                    <Button IsVisible="{Binding CanApproveHitl}"
+                            Command="{Binding ApproveHitlCommand}"
+                            Margin="0,0,8,8"
+                            Padding="12,7"
+                            CornerRadius="8"
+                            Background="{DynamicResource StatusSuccessTintBrush}"
+                            BorderBrush="{DynamicResource StatusSuccessBorderBrush}"
+                            BorderThickness="1"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Content="✓ Aprovar Entrega (HITL)" />
+
+                    <Button IsVisible="{Binding CanToggleQueue}"
+                            Command="{Binding ToggleQueueCommand}"
+                            Margin="0,0,8,8"
+                            Padding="12,7"
+                            CornerRadius="8"
+                            FontSize="12"
+                            Content="{Binding QueueToggleLabel}" />
+
+                    <Button Command="{Binding DeleteTaskCommand}"
+                            Margin="0,0,8,8"
+                            Padding="12,7"
+                            CornerRadius="8"
+                            FontSize="12"
+                            Foreground="{DynamicResource StatusBlockedBrush}"
+                            Content="Excluir Tarefa" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <!-- TAB 1: LIVE EXECUTION LOGS -->
+            <StackPanel IsVisible="{Binding IsLogsTab}" Spacing="10">
+              <TextBlock Text="Stream de execução do agente (mais recentes primeiro)"
+                         FontSize="12"
+                         Foreground="{DynamicResource TextMutedBrush}" />
+
+              <Border IsVisible="{Binding !HasLogs}"
+                      Padding="20"
+                      CornerRadius="8"
+                      BorderBrush="{DynamicResource BorderDefaultBrush}"
+                      BorderThickness="1">
+                <TextBlock Text="Nenhum log emitido ainda."
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+              </Border>
+
+              <ItemsControl IsVisible="{Binding HasLogs}" ItemsSource="{Binding ReversedLogs}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:ExecutionLogItem">
+                    <Border Margin="0,0,0,8"
+                            Padding="10"
+                            CornerRadius="8"
+                            Background="{DynamicResource BgWellBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1">
+                      <StackPanel Spacing="6">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right"
+                                     Text="{Binding Time}"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource TextMutedBrush}" />
+                          <Border Padding="6,2"
+                                  CornerRadius="5"
+                                  HorizontalAlignment="Left"
+                                  Background="{DynamicResource BgSurfaceBrush}"
+                                  BorderBrush="{Binding LevelBrush}"
+                                  BorderThickness="1">
+                            <TextBlock Text="{Binding LevelLabel}"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                          </Border>
+                        </DockPanel>
+                        <TextBlock Text="{Binding Message}"
+                                   FontFamily="{StaticResource MonoFont}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- TAB 2: ARTIFACTS -->
+            <StackPanel IsVisible="{Binding IsArtifactsTab}" Spacing="12">
+              <Border IsVisible="{Binding !HasArtifacts}"
+                      Padding="20"
+                      CornerRadius="8"
+                      BorderBrush="{DynamicResource BorderDefaultBrush}"
+                      BorderThickness="1">
+                <TextBlock Text="Nenhum artefato anexado ainda."
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+              </Border>
+
+              <ItemsControl IsVisible="{Binding HasArtifacts}" ItemsSource="{Binding Task.Artifacts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:TaskArtifactItem">
+                    <Border Margin="0,0,0,12"
+                            CornerRadius="10"
+                            ClipToBounds="True"
+                            Background="{DynamicResource BgWellBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1">
+                      <StackPanel>
+                        <Border Padding="12"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                BorderThickness="0,0,0,1">
+                          <DockPanel>
+                            <Border DockPanel.Dock="Right"
+                                    Padding="7,2"
+                                    CornerRadius="5"
+                                    VerticalAlignment="Top"
+                                    Background="{DynamicResource AccentPrimaryTintBrush}"
+                                    BorderBrush="{DynamicResource AccentPrimaryBorderBrush}"
+                                    BorderThickness="1">
+                              <TextBlock Text="{Binding KindLabel}"
+                                         FontFamily="{StaticResource MonoFont}"
+                                         FontSize="12"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </Border>
+                            <StackPanel Spacing="2" Margin="0,0,10,0">
+                              <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                              <TextBlock Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+                            </StackPanel>
+                          </DockPanel>
+                        </Border>
+
+                        <Border Padding="12" Background="{DynamicResource BgCanvasBrush}">
+                          <TextBlock Text="{Binding Preview}"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="12"
+                                     TextWrapping="Wrap"
+                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </Border>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- TAB 3: HUMAN-IN-THE-LOOP REVIEW & BIDIRECTIONAL CHAT -->
+            <StackPanel IsVisible="{Binding IsHitlTab}" Spacing="16">
+              <!-- Pending HITL Decision Box -->
+              <Border IsVisible="{Binding CanApproveHitl}"
+                      Padding="14"
+                      CornerRadius="12"
+                      Background="{DynamicResource StatusHitlTintBrush}"
+                      BorderBrush="{DynamicResource StatusHitlBorderBrush}"
+                      BorderThickness="1">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Gate Human-in-the-Loop Pendente"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding HitlApprovalHint}"
+                             FontSize="12"
+                             TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                  <TextBox Text="{Binding HitlFeedbackText}"
+                           AcceptsReturn="True"
+                           TextWrapping="Wrap"
+                           Height="60"
+                           PlaceholderText="Opcional: instruções caso peça ajustes ao agente..."
+                           FontSize="12" />
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Grid.Column="0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding ApproveHitlCommand}"
+                            Padding="10,8"
+                            CornerRadius="8"
+                            Background="{DynamicResource StatusSuccessTintBrush}"
+                            BorderBrush="{DynamicResource StatusSuccessBorderBrush}"
+                            BorderThickness="1"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Content="✓ Aprovar Entrega" />
+                    <Button Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding RequestChangesCommand}"
+                            Padding="10,8"
+                            CornerRadius="8"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource StatusHitlBorderBrush}"
+                            BorderThickness="1"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Content="↺ Pedir Ajustes" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <!-- Current Approval Status Banner (when not pending) -->
+              <Border IsVisible="{Binding !CanApproveHitl}"
+                      Padding="12"
+                      CornerRadius="8"
+                      Background="{DynamicResource BgWellBrush}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right"
+                             Text="{Binding ApprovalStatusLabel}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="Estado de aprovação HITL:"
+                             FontSize="12"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </DockPanel>
+              </Border>
+
+              <!-- Thread Human <-> Agent -->
+              <StackPanel Spacing="8">
+                <TextBlock Text="THREAD HUMANO ↔ AGENTE"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+
+                <Border IsVisible="{Binding !HasComments}"
+                        Padding="16"
+                        CornerRadius="8"
+                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                        BorderThickness="1">
+                  <TextBlock Text="Nenhum comentário ainda. Envie uma orientação para o agente abaixo."
+                             FontSize="12"
+                             TextWrapping="Wrap"
+                             HorizontalAlignment="Center"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                </Border>
+
+                <ItemsControl IsVisible="{Binding HasComments}" ItemsSource="{Binding Task.Comments}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:TaskCommentItem">
+                      <Border Margin="0,0,0,8"
+                              Padding="10"
+                              CornerRadius="8"
+                              Background="{DynamicResource BgWellBrush}"
+                              BorderBrush="{DynamicResource BorderDefaultBrush}"
+                              BorderThickness="1">
+                        <StackPanel Spacing="4">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding Time}"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding Author}"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                          </DockPanel>
+                          <TextBlock Text="{Binding Body}"
+                                     FontSize="12"
+                                     TextWrapping="Wrap"
+                                     LineHeight="18"
+                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- Comment Composer -->
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0"
+                         Text="{Binding NewCommentText}"
+                         PlaceholderText="Enviar instrução para o agente..."
+                         FontSize="12"
+                         KeyDown="OnCommentKeyDown" />
+                <Button Grid.Column="1"
+                        Command="{Binding PostCommentCommand}"
+                        Padding="14,7"
+                        CornerRadius="8"
+                        Background="{DynamicResource AccentPrimaryBrush}"
+                        Foreground="#FFFFFF"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Content="Enviar" />
+              </Grid>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

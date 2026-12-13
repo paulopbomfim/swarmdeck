@@ -1,0 +1,6 @@
+# Exemplo de proxy reverso HTTPS automatico com Caddy (suporta MCP HTTP + SignalR WebSockets)
+# Copie para /etc/caddy/Caddyfile na maquina remota e troque o dominio.
+
+swarmdeck.seudominio.com {
+    reverse_proxy 127.0.0.1:47821
+}

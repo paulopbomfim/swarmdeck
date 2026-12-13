@@ -1,0 +1,15 @@
+## .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.cache
+*.log
+TestResults/
+*.db
+*.db-shm
+*.db-wal
+.env
+publish*/

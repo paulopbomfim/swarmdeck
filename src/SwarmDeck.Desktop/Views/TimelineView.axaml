@@ -1,0 +1,371 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SwarmDeck.Desktop.ViewModels"
+             xmlns:models="using:SwarmDeck.Desktop.Models"
+             x:Class="SwarmDeck.Desktop.Views.TimelineView"
+             x:DataType="vm:TimelineViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Button.SegBtn">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="11,6" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.SegBtn:pointerover">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.SegBtn.active">
+      <Setter Property="Background" Value="{DynamicResource AccentPrimaryTintBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimaryBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Border.RowTaskLabel">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.RowTaskLabel:pointerover">
+      <Setter Property="Background" Value="{DynamicResource BgSurfaceHoverBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+
+    <!-- TOP COMPACT TOOLBAR -->
+    <Border DockPanel.Dock="Top"
+            Padding="16,10"
+            Background="{DynamicResource BgWellBrush}"
+            BorderBrush="{DynamicResource BorderDefaultBrush}"
+            BorderThickness="0,0,0,1">
+      <DockPanel LastChildFill="True">
+
+        <!-- Right Stats Summary -->
+        <StackPanel DockPanel.Dock="Right"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center">
+          <TextBlock FontFamily="{StaticResource MonoFont}"
+                     FontSize="12"
+                     Foreground="{DynamicResource TextMutedBrush}"
+                     Text="{Binding VisibleTaskCount, StringFormat='{}{0} tarefas'}" />
+          <TextBlock FontFamily="{StaticResource MonoFont}"
+                     FontSize="12"
+                     Foreground="{DynamicResource TextMutedBrush}"
+                     Text="{Binding DependencyCount, StringFormat='{}{0} DAG'}" />
+          <Border Padding="8,3"
+                  CornerRadius="12"
+                  Background="{DynamicResource AccentPrimaryTintBrush}"
+                  BorderBrush="{DynamicResource AccentPrimaryBorderBrush}"
+                  BorderThickness="1">
+            <TextBlock FontFamily="{StaticResource MonoFont}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       Text="{Binding NowLabel}" />
+          </Border>
+        </StackPanel>
+
+        <!-- Left Controls -->
+        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <!-- Group By -->
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0" VerticalAlignment="Center">
+            <Button Classes="SegBtn"
+                    Classes.active="{Binding IsGroupByAgent}"
+                    Command="{Binding SetGroupByCommand}"
+                    CommandParameter="agent"
+                    Content="Por Agente" />
+            <Button Classes="SegBtn"
+                    Classes.active="{Binding IsGroupByArea}"
+                    Command="{Binding SetGroupByCommand}"
+                    CommandParameter="area"
+                    Content="Por Área" />
+          </StackPanel>
+
+          <!-- Zoom Scale -->
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0" VerticalAlignment="Center">
+            <Button Classes="SegBtn"
+                    Classes.active="{Binding IsZoomMinutes}"
+                    Command="{Binding SetZoomCommand}"
+                    CommandParameter="minutes"
+                    Content="Minutos" />
+            <Button Classes="SegBtn"
+                    Classes.active="{Binding IsZoomHours}"
+                    Command="{Binding SetZoomCommand}"
+                    CommandParameter="hours"
+                    Content="Horas" />
+            <Button Classes="SegBtn"
+                    Classes.active="{Binding IsZoomFullDay}"
+                    Command="{Binding SetZoomCommand}"
+                    CommandParameter="fullday"
+                    Content="Dia Todo" />
+          </StackPanel>
+
+          <!-- Agent Select Filter -->
+          <ComboBox Width="228"
+                    Margin="0,0,8,0"
+                    ItemsSource="{Binding AgentFilterOptions}"
+                    SelectedItem="{Binding SelectedAgentFilterOption}"
+                    FontSize="12">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:AgentFilterOption">
+                <DockPanel LastChildFill="True" HorizontalAlignment="Stretch">
+                  <TextBlock DockPanel.Dock="Right"
+                             Text="{Binding StatusMeta}"
+                             FontSize="12"
+                             Margin="8,0,0,0"
+                             VerticalAlignment="Center"
+                             Foreground="{DynamicResource TextMutedBrush}" />
+                  <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <Ellipse Width="8"
+                             Height="8"
+                             IsVisible="{Binding HasDot}"
+                             Fill="{Binding DotBrush}" />
+                    <TextBlock Text="{Binding Label}"
+                               FontFamily="{StaticResource MonoFont}"
+                               FontSize="12"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <!-- Quick Search -->
+          <TextBox Width="180"
+                   Margin="0,0,10,0"
+                   Text="{Binding SearchQuery}"
+                   PlaceholderText="Filtrar tarefa..."
+                   FontSize="12"
+                   VerticalContentAlignment="Center" />
+
+          <!-- Toggles -->
+          <CheckBox IsChecked="{Binding HighlightCriticalPath}"
+                    Margin="0,0,10,0"
+                    Content="Caminho Crítico"
+                    FontSize="12"
+                    VerticalAlignment="Center" />
+
+          <CheckBox IsChecked="{Binding IncludeBacklog}"
+                    Margin="0,0,8,0"
+                    Content="Backlog"
+                    FontSize="12"
+                    VerticalAlignment="Center" />
+
+          <Button IsVisible="{Binding HasActiveFilters}"
+                  Command="{Binding ClearFiltersCommand}"
+                  Padding="10,6"
+                  CornerRadius="8"
+                  FontSize="12"
+                  Content="Limpar" />
+        </WrapPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- LEGEND & INTERACTION HINT STRIP -->
+    <Border DockPanel.Dock="Top"
+            Margin="16,12,16,0"
+            Padding="14,8"
+            CornerRadius="10"
+            Background="{DynamicResource BgSurfaceBrush}"
+            BorderBrush="{DynamicResource BorderDefaultBrush}"
+            BorderThickness="1">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right"
+                    Orientation="Horizontal"
+                    Spacing="14"
+                    VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Rectangle Width="14" Height="8" RadiusX="2" RadiusY="2"
+                       Stroke="{DynamicResource TextMutedBrush}"
+                       StrokeThickness="1"
+                       StrokeDashArray="3,2" />
+            <TextBlock Text="Planejado" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Border Width="14" Height="8" CornerRadius="2" Background="{DynamicResource AccentPrimaryBrush}" />
+            <TextBlock Text="Execução / Crítico" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Rectangle Width="16" Height="2" Fill="{DynamicResource StatusBlockedBrush}" />
+            <TextBlock Text="Bloqueio DAG" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Ellipse Width="8" Height="8" Fill="{DynamicResource StatusHitlBrush}" />
+            <TextBlock Text="HITL" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock Text="Clique em uma barra para abrir o Inspector HITL · Arraste horizontalmente para reagendar · Puxe a borda direita para redimensionar."
+                   FontSize="12"
+                   TextTrimming="CharacterEllipsis"
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextMutedBrush}" />
+      </DockPanel>
+    </Border>
+
+    <!-- 2x2 STICKY-AXIS GANTT CONTAINER -->
+    <Border Margin="16,12,16,16"
+            CornerRadius="12"
+            ClipToBounds="True"
+            Background="{DynamicResource BgSurfaceBrush}"
+            BorderBrush="{DynamicResource BorderDefaultBrush}"
+            BorderThickness="1">
+      <Grid>
+        <StackPanel IsVisible="{Binding !HasRows}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="6"
+                    Margin="24">
+          <TextBlock Text="Nenhuma tarefa agendada na Timeline"
+                     FontSize="15"
+                     FontWeight="SemiBold"
+                     HorizontalAlignment="Center"
+                     Foreground="{DynamicResource TextPrimaryBrush}" />
+          <TextBlock Text="Crie tarefas no Kanban (ou conecte agentes via MCP) para visualizar swimlanes, execução e dependências DAG."
+                     FontSize="12"
+                     HorizontalAlignment="Center"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+
+        <Grid IsVisible="{Binding HasRows}" ColumnDefinitions="248,*" RowDefinitions="42,*">
+
+        <!-- (0,0) FIXED CORNER HEADER -->
+        <Border Grid.Row="0" Grid.Column="0"
+                Padding="12,0"
+                Background="{DynamicResource BgWellBrush}"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,0,1,1">
+          <DockPanel LastChildFill="True" VerticalAlignment="Center">
+            <TextBlock DockPanel.Dock="Right"
+                       Text="STATUS"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+            <TextBlock Text="SWIMLANE / TAREFA"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+          </DockPanel>
+        </Border>
+
+        <!-- (0,1) STICKY TOP TIME AXIS HEADER -->
+        <Border Grid.Row="0" Grid.Column="1"
+                Background="{DynamicResource BgWellBrush}"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,0,0,1">
+          <ScrollViewer x:Name="TimeHeaderScroller"
+                        HorizontalScrollBarVisibility="Hidden"
+                        VerticalScrollBarVisibility="Disabled">
+            <Canvas x:Name="TimeHeaderCanvas"
+                    Height="41"
+                    Width="{Binding ChartWidth}" />
+          </ScrollViewer>
+        </Border>
+
+        <!-- (1,0) STICKY LEFT SWIMLANE & TASK LABELS -->
+        <Border Grid.Row="1" Grid.Column="0"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,0,1,0">
+          <ScrollViewer x:Name="RowLabelsScroller"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Hidden">
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:TimelineRowModel">
+                  <Grid Height="{Binding Height}">
+                    <!-- Group Header Row -->
+                    <Border IsVisible="{Binding IsGroupHeader}"
+                            Padding="12,0"
+                            Background="{DynamicResource BgWellBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="0,0,0,1">
+                      <DockPanel LastChildFill="True" VerticalAlignment="Center">
+                        <Border DockPanel.Dock="Right"
+                                Padding="6,1"
+                                CornerRadius="5"
+                                Background="{DynamicResource BgSurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                BorderThickness="1">
+                          <TextBlock Text="{Binding GroupCount}"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource TextMutedBrush}" />
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,8,0">
+                          <Ellipse Width="9" Height="9" Fill="{Binding GroupAccentBrush}" />
+                          <TextBlock Text="{Binding GroupTitle}"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="12"
+                                     FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis"
+                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+
+                    <!-- Task Label Row -->
+                    <Border IsVisible="{Binding !IsGroupHeader}"
+                            Classes="RowTaskLabel"
+                            Padding="12,0"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="0,0,0,1"
+                            PointerPressed="OnTaskLabelPressed">
+                      <DockPanel LastChildFill="True" VerticalAlignment="Center">
+                        <Ellipse DockPanel.Dock="Right"
+                                 Width="9"
+                                 Height="9"
+                                 Margin="8,0,0,0"
+                                 Fill="{Binding StatusDotBrush}" />
+                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Task.Code}"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock IsVisible="{Binding IsCriticalPath}"
+                                       Text="★"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentPrimaryBrush}"
+                                       ToolTip.Tip="Caminho Crítico" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Task.Title}"
+                                     FontSize="12"
+                                     TextTrimming="CharacterEllipsis"
+                                     Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+
+        <!-- (1,1) MAIN INTERACTIVE GANTT CANVAS -->
+        <ScrollViewer Grid.Row="1" Grid.Column="1"
+                      x:Name="GanttCanvasScroller"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto">
+          <Canvas x:Name="GanttCanvas"
+                  Width="{Binding ChartWidth}"
+                  Height="{Binding ChartHeight}"
+                  Background="Transparent" />
+        </ScrollViewer>
+      </Grid>
+      </Grid>
+    </Border>
+  </DockPanel>
+</UserControl>

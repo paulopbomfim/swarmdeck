@@ -1,59 +1,45 @@
-# Deploy Remoto (.NET 11 Runtime) & Conexão MCP — SwarmDeck
+# Deploy em Proxmox LXC (Debian 13) & Conexão MCP — SwarmDeck
 
-O **SwarmDeck.Server** roda diretamente no **ASP.NET Core Runtime 11** em uma máquina remota (VPS Linux, servidor LAN, Windows Server ou Tailscale), enquanto você acompanha tudo pelo **SwarmDeck.Desktop** (Avalonia) e conecta agentes via **MCP Streamable HTTP**.
+O **SwarmDeck.Server** roda diretamente no **runtime .NET 11** em um container **LXC Debian 13 (Trixie)** no Proxmox usando `systemd`, enquanto você opera visualmente pelo **SwarmDeck.Desktop** (Avalonia) e conecta agentes via **MCP Streamable HTTP**.
 
 ---
 
-## 1. Subindo o `SwarmDeck.Server` na máquina remota
+## 1. Instalação no Container LXC Debian 13 (Proxmox)
 
-### Pré-requisito na máquina remota
-Ter o **ASP.NET Core Runtime 11** instalado (`dotnet --list-runtimes` deve exibir `Microsoft.AspNetCore.App 11.x`).
+Abra o console do container LXC (ou conecte via SSH) e execute:
 
-### Opção 1 — Deploy automático em 1 comando do seu Windows via SSH (`deploy-remote.ps1`)
-Verifica o runtime `.NET 11` remoto, publica `SwarmDeck.Server` (*framework-dependent*), gera (ou preserva) `SWARMDECK_API_KEY`, instala `swarmdeck.service` no `systemd`, testa `/health` e imprime o JSON MCP pronto:
-```powershell
-# Padrão
-.\deploy\deploy-remote.ps1 -HostName <IP-OU-DOMINIO> -User ubuntu
-
-# Com chave SSH e domínio HTTPS (Caddy/Nginx)
-.\deploy\deploy-remote.ps1 -HostName vps.seudominio.com -User root -IdentityFile ~/.ssh/id_ed25519 -PublicUrl https://swarmdeck.seudominio.com
-```
-
-### Opção 2 — Rodando o instalador direto na máquina Linux remota (`install-linux.sh`)
 ```bash
-chmod +x deploy/install-linux.sh
-./deploy/install-linux.sh --port 47821 --public-url "https://swarmdeck.seudominio.com"
+apt-get update && apt-get install -y git
+git clone https://github.com/paulopbomfim/swarmdeck.git /opt/swarmdeck/repo
+cd /opt/swarmdeck/repo
+bash deploy/deploy-debian.sh
 ```
 
-### Opção 3 — Publicação manual (.NET 11 em Linux ou Windows remoto)
-```powershell
-dotnet publish src/SwarmDeck.Server/SwarmDeck.Server.csproj -c Release --self-contained false -o ./publish-server
-```
-Copie `./publish-server` para a máquina remota e execute:
+> *(Se o repositório for privado, use `git clone git@github.com:paulopbomfim/swarmdeck.git /opt/swarmdeck/repo` após configurar sua chave SSH no container.)*
 
-**Linux:**
+### O que `deploy/deploy-debian.sh` faz automaticamente
+1. Instala as dependências do .NET no **Debian 13 (Trixie)**: `ca-certificates`, `curl`, `git`, `openssl`, `tzdata`, `libicu76`, `libssl3t64`, `libgssapi-krb5-2`, `libgcc-s1`, `libstdc++6`.
+2. Instala o **.NET 11** em `/usr/local/share/dotnet` (`/usr/local/bin/dotnet`) caso ainda não esteja presente.
+3. Cria o usuário de sistema `swarmdeck` (sem shell) e o diretório de dados `/var/lib/swarmdeck` (banco SQLite WAL).
+4. Gera uma `SWARMDECK_API_KEY` de 256 bits em `/etc/swarmdeck/swarmdeck.env` (`chmod 640`, dono `root:swarmdeck`) — ou preserva a chave já existente em atualizações.
+5. Publica `SwarmDeck.Server` (`Release`, *framework-dependent*) em `/opt/swarmdeck/app`.
+6. Registra e inicia `swarmdeck.service` no `systemd` (compatível com **LXC unprivileged**), testa `/health` e imprime o IP do LXC, a API Key e o JSON MCP pronto.
+
+### Parâmetros opcionais
 ```bash
-export ASPNETCORE_ENVIRONMENT="Production"
-export SWARMDECK_URL="http://0.0.0.0:47821"
-export SWARMDECK_DB_PATH="/var/lib/swarmdeck/swarmdeck.db"
-export SWARMDECK_API_KEY="sua-chave-secreta-forte"
-dotnet ./SwarmDeck.Server.dll
+# Exemplo definindo porta e domínio HTTPS (atrás de Caddy / Nginx)
+bash deploy/deploy-debian.sh --port 47821 --public-url "https://swarmdeck.seudominio.com"
+
+# Atualizações futuras (faz git pull, republica e reinicia mantendo SQLite e API Key)
+bash /opt/swarmdeck/repo/deploy/deploy-debian.sh --update
 ```
 
-**Windows (PowerShell):**
-```powershell
-$env:ASPNETCORE_ENVIRONMENT="Production"
-$env:SWARMDECK_URL="http://0.0.0.0:47821"
-$env:SWARMDECK_DB_PATH="C:\ProgramData\SwarmDeck\swarmdeck.db"
-$env:SWARMDECK_API_KEY="sua-chave-secreta-forte"
-dotnet .\SwarmDeck.Server.dll
-```
-
-### Comandos úteis no servidor Linux (`systemd`)
+### Comandos úteis no LXC (`systemd`)
 ```bash
-sudo systemctl status swarmdeck
-sudo journalctl -u swarmdeck -f
-sudo systemctl restart swarmdeck
+systemctl status swarmdeck
+journalctl -u swarmdeck -f
+systemctl restart swarmdeck
+cat /etc/swarmdeck/swarmdeck.env
 ```
 
 ### HTTPS via Proxy Reverso (Caddy / Nginx / Cloudflare Tunnel / Tailscale)
@@ -63,26 +49,26 @@ swarmdeck.seudominio.com {
     reverse_proxy 127.0.0.1:47821
 }
 ```
-*(Ou use **Tailscale** na máquina remota e conecte diretamente por `http://<ip-tailscale>:47821` sem abrir portas públicas.)*
+*(Ou instale **Tailscale** no container LXC para acessar pelo IP privado da sua tailnet sem expor portas na internet.)*
 
 ---
 
-## 2. Conectando o `SwarmDeck.Desktop` ao servidor remoto
+## 2. Conectando o `SwarmDeck.Desktop` ao container LXC
 
-1. Abra o app desktop:
+1. Na sua máquina, abra o app Avalonia:
    ```powershell
    dotnet run --project src/SwarmDeck.Desktop
    ```
 2. No rodapé da barra lateral esquerda, clique em **⚙ Config**.
 3. Informe:
-   - **URL do Servidor:** ex. `https://swarmdeck.seudominio.com` ou `http://192.168.1.50:47821`
-   - **API Key (Bearer):** a mesma `SWARMDECK_API_KEY` configurada na máquina remota
+   - **URL do Servidor:** `http://<IP-DO-LXC>:47821` (ou `https://swarmdeck.seudominio.com`)
+   - **API Key (Bearer):** a `SWARMDECK_API_KEY` exibida ao final do script
 4. Clique em **Testar Conexão** e depois em **Salvar e Conectar**.
-   - As configurações ficam salvas em `%LocalAppData%\SwarmDeck\client-settings.json`.
+   - Salvo automaticamente em `%LocalAppData%\SwarmDeck\client-settings.json`.
 
 ---
 
-## 3. Conectando Agentes MCP ao servidor remoto
+## 3. Conectando Agentes MCP ao servidor no LXC
 
 No cliente MCP (Antigravity, Claude Code, Cursor, VS Code), adicione:
 
@@ -90,16 +76,16 @@ No cliente MCP (Antigravity, Claude Code, Cursor, VS Code), adicione:
 {
   "mcpServers": {
     "swarmdeck": {
-      "url": "https://swarmdeck.seudominio.com/mcp",
+      "url": "http://<IP-DO-LXC>:47821/mcp",
       "headers": {
-        "Authorization": "Bearer sua-chave-secreta-forte"
+        "Authorization": "Bearer <SWARMDECK_API_KEY>"
       }
     }
   }
 }
 ```
 
-> **Dica:** no modal **⚙ Config** do `SwarmDeck.Desktop`, o botão **📋 Copiar Config MCP** gera esse JSON pronto com a URL e o header Bearer configurados.
+> **Dica:** no modal **⚙ Config** do `SwarmDeck.Desktop`, o botão **📋 Copiar Config MCP** já gera esse JSON pronto com a URL e o header `Authorization: Bearer`.
 
 ---
 
